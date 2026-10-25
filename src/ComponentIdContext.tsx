@@ -21,21 +21,31 @@ export function ComponentIdProvider({
 }) {
   const [isGlobalVisible, setIsGlobalVisible] = useState<boolean>(false);
 
-  // Load from localStorage on mount
+  // Load from localStorage on mount. (Saving happens in toggleVisibility, on the user's action —
+  // NOT in an effect on isGlobalVisible: such an effect runs on mount with the initial `false`
+  // before the loaded value lands, overwriting it; with React's dev double-run, the load then
+  // re-reads that `false` and the state is switched off on every page load.)
   useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored !== null) {
-      setIsGlobalVisible(JSON.parse(stored));
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored !== null) {
+        setIsGlobalVisible(JSON.parse(stored) === true);
+      }
+    } catch {
+      // storage blocked or a bad value: start hidden
     }
   }, []);
 
-  // Persist to localStorage when state changes
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(isGlobalVisible));
-  }, [isGlobalVisible]);
-
   const toggleVisibility = () => {
-    setIsGlobalVisible((prev) => !prev);
+    setIsGlobalVisible((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // storage blocked: it just won't be remembered
+      }
+      return next;
+    });
   };
 
   const isVisible = (componentId: string): boolean => {

@@ -11,6 +11,27 @@ interface ComponentIdChipProps {
 
 const MAX_LABEL_LENGTH = 20;
 
+/** Copy text: the Clipboard API where it exists (a secure context: https, localhost), else a hidden
+ *  textarea + execCommand("copy") — e.g. a plain-http local dev host, where
+ *  navigator.clipboard is undefined. */
+async function copyText(text: string): Promise<void> {
+  if (typeof navigator !== "undefined" && navigator.clipboard && window.isSecureContext) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    if (!document.execCommand("copy")) throw new Error("copy refused");
+  } finally {
+    document.body.removeChild(ta);
+  }
+}
+
 function truncateId(id: string): string {
   if (id.length <= MAX_LABEL_LENGTH) {
     return id;
@@ -37,7 +58,7 @@ export default function ComponentIdChip({ componentId }: ComponentIdChipProps) {
 
   const handleClick = async () => {
     try {
-      await navigator.clipboard.writeText(componentId);
+      await copyText(componentId);
       setSnackbarOpen(true);
     } catch (err) {
       console.error("Failed to copy component ID:", err);

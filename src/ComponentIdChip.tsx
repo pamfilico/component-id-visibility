@@ -61,6 +61,13 @@ function truncateId(id: string): string {
 
 function findTarget(componentId: string, from: HTMLElement | null): Element | null {
   if (typeof document === "undefined") return null;
+  let node: HTMLElement | null = from;
+  while (node) {
+    if (node.id === componentId || node.getAttribute("data-testid") === componentId) {
+      return node;
+    }
+    node = node.parentElement;
+  }
   const byId = document.getElementById(componentId);
   if (byId) return byId;
   try {
@@ -68,13 +75,6 @@ function findTarget(componentId: string, from: HTMLElement | null): Element | nu
     if (byTestId) return byTestId;
   } catch {
     /* invalid selector */
-  }
-  let node: HTMLElement | null = from;
-  while (node) {
-    if (node.id === componentId || node.getAttribute("data-testid") === componentId) {
-      return node;
-    }
-    node = node.parentElement;
   }
   return from?.parentElement ?? null;
 }

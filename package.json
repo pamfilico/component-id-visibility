@@ -1,6 +1,6 @@
 {
   "name": "@pamfilico/component-id-visibility",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Toggle component ID visibility overlay for React/Next.js apps with MUI",
   "type": "module",
   "main": "dist/index.js",

@@ -1,6 +1,7 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import React, { createContext, useContext, useState, useEffect, type ReactNode } from "react";
+import { isComponentIdVisibilityEnabled } from "./enabled";
 
 interface ComponentIdContextType {
   isGlobalVisible: boolean;
@@ -48,8 +49,8 @@ export function ComponentIdProvider({
     });
   };
 
-  const isVisible = (componentId: string): boolean => {
-    return isGlobalVisible;
+  const isVisible = (_componentId: string): boolean => {
+    return isComponentIdVisibilityEnabled() && isGlobalVisible;
   };
 
   return (

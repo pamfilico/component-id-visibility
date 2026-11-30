@@ -5,6 +5,7 @@ import { Fab, Tooltip } from "@mui/material";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import { useComponentId } from "./ComponentIdContext";
+import { isComponentIdVisibilityEnabled } from "./enabled";
 
 export default function ComponentIdFAB() {
   const { isGlobalVisible, toggleVisibility } = useComponentId();
@@ -14,8 +15,7 @@ export default function ComponentIdFAB() {
     setMounted(true);
   }, []);
 
-  // Don't render until mounted to avoid hydration mismatch
-  if (!mounted) {
+  if (!mounted || !isComponentIdVisibilityEnabled()) {
     return null;
   }
 

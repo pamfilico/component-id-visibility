@@ -64,6 +64,30 @@ export default function ClientCard({ client }: { client: Client }) {
 }
 ```
 
+## Hide on production
+
+The FAB and chips are a debug overlay. Hide them in production with:
+
+```bash
+NEXT_PUBLIC_COMPONENT_ID_VISIBILITY=false
+```
+
+| Value | Effect |
+|-------|--------|
+| `false`, `0`, `off` | Hidden (FAB and chips). Use this in production. |
+| `true`, `1`, `on` | Always shown |
+| unset | Hidden when `NODE_ENV=production`, shown otherwise |
+
+Next.js inlines `NEXT_PUBLIC_*` at **build** time. Set the variable in the frontend image build (CI `--build-arg` / App Platform env), not only at container runtime.
+
+```env
+# production
+NEXT_PUBLIC_COMPONENT_ID_VISIBILITY=false
+
+# local / storybook — omit, or force on while NODE_ENV=production:
+NEXT_PUBLIC_COMPONENT_ID_VISIBILITY=true
+```
+
 ## API Reference
 
 ### `ComponentIdProvider`
@@ -72,7 +96,11 @@ React context provider that manages global visibility state. Persists to `localS
 
 ### `ComponentIdFAB`
 
-Floating action button that toggles global visibility. Fixed bottom-right position.
+Floating action button that toggles global visibility. Fixed bottom-right position. Not rendered when `NEXT_PUBLIC_COMPONENT_ID_VISIBILITY` hides the overlay (see **Hide on production**).
+
+### `isComponentIdVisibilityEnabled()`
+
+Returns whether the overlay is allowed in this build (`NEXT_PUBLIC_COMPONENT_ID_VISIBILITY` / `NODE_ENV`).
 
 ### `ComponentIdChip`
 

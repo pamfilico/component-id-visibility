@@ -76,7 +76,7 @@ Floating action button that toggles global visibility. Fixed bottom-right positi
 
 ### `ComponentIdChip`
 
-Small chip that displays the component ID when visibility is toggled on. Clicking copies the ID to clipboard.
+Small chip that displays the component ID when visibility is toggled on. Hovering highlights the matching element (`id` or `data-testid`). Clicking copies the ID to clipboard.
 
 | Prop | Type | Description |
 |------|------|-------------|

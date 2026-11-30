@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Chip, Snackbar, Alert } from "@mui/material";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import { useComponentId } from "./ComponentIdContext";
@@ -10,6 +10,24 @@ interface ComponentIdChipProps {
 }
 
 const MAX_LABEL_LENGTH = 20;
+const HIGHLIGHT_CLASS = "component-id-highlighted";
+const HIGHLIGHT_STYLE_ID = "component-id-highlight-style";
+
+function ensureHighlightStyle() {
+  if (typeof document === "undefined") return;
+  if (document.getElementById(HIGHLIGHT_STYLE_ID)) return;
+  const style = document.createElement("style");
+  style.id = HIGHLIGHT_STYLE_ID;
+  style.textContent = `
+    .${HIGHLIGHT_CLASS} {
+      outline: 2px solid #1976d2 !important;
+      outline-offset: 2px;
+      box-shadow: 0 0 0 4px rgba(25, 118, 210, 0.22);
+      position: relative;
+    }
+  `;
+  document.head.appendChild(style);
+}
 
 /** Copy text: the Clipboard API where it exists (a secure context: https, localhost), else a hidden
  *  textarea + execCommand("copy") — e.g. a plain-http local dev host, where
@@ -41,17 +59,55 @@ function truncateId(id: string): string {
   return `${id.slice(0, headLength)}…${id.slice(-tailLength)}`;
 }
 
+function findTarget(componentId: string, from: HTMLElement | null): Element | null {
+  if (typeof document === "undefined") return null;
+  const byId = document.getElementById(componentId);
+  if (byId) return byId;
+  try {
+    const byTestId = document.querySelector(`[data-testid="${CSS.escape(componentId)}"]`);
+    if (byTestId) return byTestId;
+  } catch {
+    /* invalid selector */
+  }
+  let node: HTMLElement | null = from;
+  while (node) {
+    if (node.id === componentId || node.getAttribute("data-testid") === componentId) {
+      return node;
+    }
+    node = node.parentElement;
+  }
+  return from?.parentElement ?? null;
+}
+
+function HighlightTarget({ target }: { target: Element }) {
+  useEffect(() => {
+    ensureHighlightStyle();
+    target.classList.add(HIGHLIGHT_CLASS);
+    target.setAttribute("data-component-id-highlight", "true");
+    return () => {
+      target.classList.remove(HIGHLIGHT_CLASS);
+      target.removeAttribute("data-component-id-highlight");
+    };
+  }, [target]);
+  return null;
+}
+
 export default function ComponentIdChip({ componentId }: ComponentIdChipProps) {
   const { isVisible } = useComponentId();
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const chipRef = useRef<HTMLDivElement>(null);
 
-  // Only render after client-side hydration to avoid hydration mismatch
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  // Only render if component is visible and mounted
+  const target = hovered ? findTarget(componentId, chipRef.current) : null;
+
+  const handleEnter = useCallback(() => setHovered(true), []);
+  const handleLeave = useCallback(() => setHovered(false), []);
+
   if (!mounted || !isVisible(componentId)) {
     return null;
   }
@@ -78,14 +134,18 @@ export default function ComponentIdChip({ componentId }: ComponentIdChipProps) {
   return (
     <>
       <Chip
+        ref={chipRef}
         label={truncateId(componentId)}
         title={componentId}
         icon={<ContentCopyIcon />}
         onClick={handleClick}
+        onMouseEnter={handleEnter}
+        onMouseLeave={handleLeave}
         clickable
         size="small"
         sx={{ cursor: "pointer" }}
       />
+      {target ? <HighlightTarget target={target} /> : null}
       <Snackbar
         open={snackbarOpen}
         autoHideDuration={2000}

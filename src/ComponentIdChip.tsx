@@ -99,7 +99,7 @@ export default function ComponentIdChip({ componentId }: ComponentIdChipProps) {
     event.preventDefault();
     event.stopPropagation();
     try {
-      await copyText(componentId);
+      await copyText(componentId, event.currentTarget as Element);
       setSnackbarOpen(true);
     } catch (err) {
       console.error("Failed to copy component ID:", err);

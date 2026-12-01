@@ -121,7 +121,7 @@ export default function TodoOverlay() {
                   event.preventDefault();
                   event.stopPropagation();
                   try {
-                    await copyText(id);
+                    await copyText(id, event.currentTarget as Element);
                     setCopied(id);
                   } catch (err) {
                     console.error("Failed to copy todo id:", err);

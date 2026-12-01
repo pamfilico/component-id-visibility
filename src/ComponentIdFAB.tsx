@@ -23,7 +23,7 @@ import SearchIcon from "@mui/icons-material/Search";
 import CloseIcon from "@mui/icons-material/Close";
 import { useComponentId, filterMatches, type HighlightMode } from "./ComponentIdContext";
 import { isComponentIdVisibilityEnabled } from "./enabled";
-import TodoOverlay, { useTodoIds } from "./TodoOverlay";
+import TodoOverlay, { useTodoIds, OVERLAY_Z } from "./TodoOverlay";
 import PamfiliMark from "./PamfiliMark";
 
 const FAB_ICON: Record<HighlightMode, React.ReactNode> = {
@@ -71,7 +71,7 @@ export default function ComponentIdFAB() {
           aria-haspopup="dialog"
           data-testid="component-id-fab"
           onClick={(event) => setAnchor(event.currentTarget)}
-          sx={{ position: "fixed", bottom: 80, right: 24, zIndex: 1001 }}
+          sx={{ position: "fixed", bottom: 80, right: 24, zIndex: OVERLAY_Z + 2 }}
         >
           <Badge badgeContent={badge} color="secondary" max={999}>
             {FAB_ICON[mode]}
@@ -84,6 +84,7 @@ export default function ComponentIdFAB() {
         onClose={() => setAnchor(null)}
         anchorOrigin={{ vertical: "top", horizontal: "right" }}
         transformOrigin={{ vertical: "bottom", horizontal: "right" }}
+        sx={{ zIndex: OVERLAY_Z + 3 }}
         slotProps={{ paper: { sx: { mt: -1, p: 1, width: 248, borderRadius: 2 } } }}
         data-testid="component-id-panel"
       >

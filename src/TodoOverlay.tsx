@@ -10,6 +10,9 @@ import { useComponentId } from "./ComponentIdContext";
 /** The attribute a component carries to link it to a todo: `data-todo="<id>"` (several: space-separated). */
 export const TODO_ATTRIBUTE = "data-todo";
 
+/** Above MUI dialogs/drawers (1300) and snackbars (1400), below tooltips (1500): tags inside an open dialog stay visible. */
+export const OVERLAY_Z = 1450;
+
 const TODO_COLOR = "#b45309"; // amber: distinct from the blue component-id highlight
 
 type Tagged = { key: string; ids: string[]; rect: DOMRect };
@@ -93,7 +96,7 @@ export default function TodoOverlay() {
               outline: `2px dashed ${TODO_COLOR}`,
               borderRadius: 4,
               pointerEvents: "none",
-              zIndex: 1000,
+              zIndex: OVERLAY_Z,
             }}
           />
           <div
@@ -103,7 +106,7 @@ export default function TodoOverlay() {
               left: Math.max(0, rect.left),
               display: "flex",
               gap: 4,
-              zIndex: 1001,
+              zIndex: OVERLAY_Z + 1,
             }}
           >
             {ids.map((id) => (

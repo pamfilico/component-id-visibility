@@ -73,7 +73,10 @@ function HighlightTarget({ target }: { target: Element }) {
 }
 
 export default function ComponentIdChip({ componentId }: ComponentIdChipProps) {
-  const { isVisible } = useComponentId();
+  const { isVisible, registerComponentId } = useComponentId();
+
+  // Counted in the FAB even while hidden.
+  useEffect(() => registerComponentId(componentId), [componentId, registerComponentId]);
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [hovered, setHovered] = useState(false);

@@ -1,6 +1,7 @@
 # @pamfilico/component-id-visibility
 
-Debug overlay for React/Next.js + MUI apps. One floating button (FAB) picks what to highlight:
+Debug overlay for React/Next.js + MUI apps. One floating button (FAB) opens a small panel: what to
+highlight (each with its count on the page), a filter box, and a pamfili.co credit.
 
 | Mode | Shows |
 |------|-------|
@@ -8,7 +9,11 @@ Debug overlay for React/Next.js + MUI apps. One floating button (FAB) picks what
 | **UI todos** | every element tagged `data-todo="<id>"`, outlined, with its todo id pinned on it (click to copy); the FAB badge counts the todos on the page |
 | **Off** | nothing |
 
-The menu ends with a *Built by pamfili.co* link.
+**Filter:** type words (`button`, `card`, `carfast dialog`). An id is kept when any word is part of it. The
+filter narrows both modes and the counts read `shown/total`. It is remembered (`componentVisibilityFilter`).
+It only helps if ids carry those words, so name them `<owner>-<what>-<kind>`, e.g. `carfast-phone-button`.
+
+**Counts:** every mounted `ComponentIdChip` registers itself, so the ids count is right even while hidden.
 
 ## Installation
 
@@ -118,7 +123,7 @@ React context provider that manages global visibility state. Persists to `localS
 
 ### `ComponentIdFAB`
 
-Floating action button with a menu: Component IDs / UI todos / Off, and the *Built by pamfili.co* link (with the pamfili.co mark). Fixed bottom-right position. Renders `TodoOverlay` while UI todos is on.
+Floating action button + panel: Off / ids (count) / UI todos (count), the filter, and the pamfili.co credit. Fixed bottom-right. Renders `TodoOverlay` while UI todos is on.
 
 ### `isComponentIdVisibilityEnabled()`
 
@@ -132,7 +137,7 @@ Small chip that displays the component ID when visibility is toggled on. Hoverin
 |------|------|-------------|
 | `componentId` | `string` | The ID to display on the chip |
 
-### `TodoOverlay`, `findTodoElements()`, `useTodoCount()`, `TODO_ATTRIBUTE`, `PamfiliMark`
+### `TodoOverlay`, `findTodoElements()`, `useTodoIds()`, `useTodoCount()`, `filterMatches()`, `TODO_ATTRIBUTE`, `PamfiliMark`
 
 The UI-todos layer the FAB uses, exported for custom toolbars: the overlay itself, the tagged elements
 with their screen rects, a polling count of distinct todo ids, the attribute name, and the logo mark.
@@ -145,6 +150,9 @@ Hook to access the visibility context directly.
 |-------|------|-------------|
 | `mode` | `"off" \| "ids" \| "todos"` | What is highlighted (persisted in `localStorage` key `componentVisibilityMode`) |
 | `setMode` | `(mode) => void` | Switch mode |
+| `filter` / `setFilter` | `string` | The filter text (any word matches as a substring) |
+| `matchesFilter` | `(id) => boolean` | Does an id pass the filter |
+| `componentIds` | `string[]` | Distinct ids of the mounted chips |
 | `isGlobalVisible` | `boolean` | `mode === "ids"` |
 | `toggleVisibility` | `() => void` | Component ids on/off |
 | `isVisible` | `(componentId: string) => boolean` | Check if a specific component should be visible |

@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { Chip, Snackbar, Alert } from "@mui/material";
 import ChecklistIcon from "@mui/icons-material/Checklist";
 import { copyText } from "./copyText";
+import { useComponentId } from "./ComponentIdContext";
 
 /** The attribute a component carries to link it to a todo: `data-todo="<id>"` (several: space-separated). */
 export const TODO_ATTRIBUTE = "data-todo";
@@ -25,17 +26,24 @@ export function findTodoElements(root: ParentNode = document): Tagged[] {
   return found;
 }
 
-/** Count of distinct todo ids on the page (for the FAB badge). */
-export function useTodoCount(active: boolean): number {
-  const [count, setCount] = useState(0);
+/** Distinct todo ids on the page, sorted (re-read every 0.5 s while active, else every 2 s). */
+export function useTodoIds(active: boolean): string[] {
+  const [ids, setIds] = useState<string[]>([]);
   useEffect(() => {
-    const measure = () =>
-      setCount(new Set(findTodoElements().flatMap((t) => t.ids)).size);
+    const measure = () => {
+      const next = [...new Set(findTodoElements().flatMap((t) => t.ids))].sort();
+      setIds((prev) => (prev.join("|") === next.join("|") ? prev : next));
+    };
     measure();
     const timer = window.setInterval(measure, active ? 500 : 2000);
     return () => window.clearInterval(timer);
   }, [active]);
-  return count;
+  return ids;
+}
+
+/** Count of distinct todo ids on the page. */
+export function useTodoCount(active: boolean): number {
+  return useTodoIds(active).length;
 }
 
 /**
@@ -43,6 +51,7 @@ export function useTodoCount(active: boolean): number {
  * Click a chip to copy the id. Positions follow scrolling (any scroll container) and resizing.
  */
 export default function TodoOverlay() {
+  const { matchesFilter } = useComponentId();
   const [tagged, setTagged] = useState<Tagged[]>([]);
   const [copied, setCopied] = useState<string | null>(null);
 
@@ -68,7 +77,10 @@ export default function TodoOverlay() {
 
   return createPortal(
     <>
-      {tagged.map(({ key, ids, rect }) => (
+      {tagged
+        .map((t) => ({ ...t, ids: t.ids.filter(matchesFilter) }))
+        .filter((t) => t.ids.length > 0)
+        .map(({ key, ids, rect }) => (
         <React.Fragment key={key}>
           <div
             aria-hidden
